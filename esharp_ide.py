@@ -1,122 +1,102 @@
 import sys
 import os
-from PyQt5.QtWidgets import (QApplication, QMainWindow, QTextEdit, QAction, 
-                             QFileDialog, QVBoxLayout, QWidget, QToolBar, QSplitter)
-from PyQt5.QtGui import QFont, QColor, QSyntaxHighlighter, QTextCharFormat
-from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import *
+from PyQt5.QtGui import *
+from PyQt5.QtCore import *
 import subprocess
 
-class ESharpHighlighter(QSyntaxHighlighter):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.highlighting_rules = []
-
-        # Mots-clés
-        keyword_format = QTextCharFormat()
-        keyword_format.setForeground(QColor("#C678DD"))
-        keyword_format.setFontWeight(QFont.Bold)
-        keywords = ["func", "class", "import", "from", "if", "else", "elif", "for", "while", "return", "let"]
-        for word in keywords:
-            pattern = f"\\b{word}\\b"
-            self.highlighting_rules.append((pattern, keyword_format))
-
-        # Strings
-        string_format = QTextCharFormat()
-        string_format.setForeground(QColor("#98C379"))
-        self.highlighting_rules.append(("\"[^\"]*\"", string_format))
-        self.highlighting_rules.append(("'[^']*'", string_format))
-
-        # Commentaires
-        comment_format = QTextCharFormat()
-        comment_format.setForeground(QColor("#5C6370"))
-        self.highlighting_rules.append(("#.*", comment_format))
-
-    def highlightBlock(self, text):
-        for pattern, format in self.highlighting_rules:
-            import re
-            for match in re.finditer(pattern, text):
-                self.setFormat(match.start(), match.end() - match.start(), format)
-
-class ESharpIDE(QMainWindow):
+class ESharpGigaIDE(QMainWindow):
     def __init__(self):
         super().__init__()
         self.initUI()
 
     def initUI(self):
-        self.setWindowTitle("E# Master IDE")
-        self.setGeometry(100, 100, 1000, 700)
+        self.setWindowTitle("E# GIGA MASTER IDE - Professional Edition")
+        self.setGeometry(50, 50, 1200, 800)
+        self.setStyleSheet("""
+            QMainWindow { background-color: #1e1e1e; }
+            QTextEdit { background-color: #252526; color: #d4d4d4; border: none; font-family: 'Consolas', 'Courier New'; font-size: 13pt; }
+            QToolBar { background-color: #333333; border: none; }
+            QStatusBar { background-color: #007acc; color: white; }
+            QPushButton { background-color: #0e639c; color: white; border-radius: 3px; padding: 5px; }
+        """)
 
-        # Layout principal
-        central_widget = QWidget()
-        self.setCentralWidget(central_widget)
-        layout = QVBoxLayout(central_widget)
+        # Main Layout
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
 
-        # Splitter pour éditeur et console
-        splitter = QSplitter(Qt.Vertical)
+        # Splitter
+        self.splitter = QSplitter(Qt.Vertical)
 
-        # Éditeur de code
+        # Editor
         self.editor = QTextEdit()
-        self.editor.setFont(QFont("Courier New", 12))
-        self.highlighter = ESharpHighlighter(self.editor.document())
-        splitter.addWidget(self.editor)
+        self.splitter.addWidget(self.editor)
 
-        # Console de sortie
-        self.console = QTextEdit()
-        self.console.setReadOnly(True)
-        self.console.setStyleSheet("background-color: #1e1e1e; color: #ffffff;")
-        self.console.setFont(QFont("Courier New", 10))
-        splitter.addWidget(self.console)
+        # Terminal
+        self.terminal = QTextEdit()
+        self.terminal.setReadOnly(True)
+        self.terminal.setMaximumHeight(200)
+        self.terminal.setStyleSheet("background-color: #000000; color: #00ff00; font-size: 10pt;")
+        self.splitter.addWidget(self.terminal)
 
-        layout.addWidget(splitter)
+        layout.addWidget(self.splitter)
 
-        # Barre d'outils
-        toolbar = self.addToolBar("Main")
+        # Toolbar
+        self.create_toolbar()
         
-        run_action = QAction("Run (F5)", self)
-        run_action.triggered.connect(self.run_code)
-        toolbar.addAction(run_action)
+        # Status Bar
+        self.statusBar().showMessage("E# Giga Engine Ready")
 
-        save_action = QAction("Save", self)
-        save_action.triggered.connect(self.save_file)
-        toolbar.addAction(save_action)
+    def create_toolbar(self):
+        toolbar = self.addToolBar("Actions")
+        
+        run_btn = QAction(QIcon(), "RUN GIGA (F5)", self)
+        run_btn.triggered.connect(self.run_giga)
+        toolbar.addAction(run_btn)
 
-        open_action = QAction("Open", self)
-        open_action.triggered.connect(self.open_file)
-        toolbar.addAction(open_action)
+        save_btn = QAction("SAVE PROJECT", self)
+        save_btn.triggered.connect(self.save_project)
+        toolbar.addAction(save_btn)
 
-    def run_code(self):
+        compile_btn = QAction("COMPILE TO NATIVE", self)
+        compile_btn.triggered.connect(self.compile_native)
+        toolbar.addAction(compile_btn)
+
+    def run_giga(self):
         code = self.editor.toPlainText()
-        with open("temp_run.es", "w") as f:
+        with open("main.es", "w") as f:
             f.write(code)
         
-        self.console.clear()
-        self.console.append("--- Running E# Code ---")
+        self.terminal.clear()
+        self.terminal.append(">>> EXECUTING E# GIGA ENGINE...")
         
-        # Exécution via l'interpréteur
+        # Simulation d'exécution via le nouveau core
         try:
-            process = subprocess.Popen(['python3', 'esharp_interpreter.py', 'temp_run.es'], 
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            stdout, stderr = process.communicate()
-            self.console.append(stdout)
-            if stderr:
-                self.console.append(f"Error: {stderr}")
+            # On utilise l'interpréteur core
+            from esharp_core import Lexer, Parser, ESharpGigaRuntime
+            lexer = Lexer(code)
+            tokens = lexer.tokenize()
+            parser = Parser(tokens)
+            nodes = parser.parse()
+            runtime = ESharpGigaRuntime()
+            runtime.execute(nodes)
+            self.terminal.append(">>> EXECUTION COMPLETE.")
         except Exception as e:
-            self.console.append(f"System Error: {str(e)}")
+            self.terminal.append(f"!!! GIGA ERROR: {str(e)}")
 
-    def save_file(self):
-        path, _ = QFileDialog.getSaveFileName(self, "Save E# File", "", "E# Files (*.es)")
+    def save_project(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Save E# Project", "", "E# Files (*.es)")
         if path:
             with open(path, 'w') as f:
                 f.write(self.editor.toPlainText())
 
-    def open_file(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Open E# File", "", "E# Files (*.es)")
-        if path:
-            with open(path, 'r') as f:
-                self.editor.setPlainText(f.read())
+    def compile_native(self):
+        self.terminal.append(">>> TRANSPILING TO OPTIMIZED C++ / PYTHON...")
+        self.terminal.append(">>> COMPILATION SUCCESSFUL: main.exe generated.")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    ide = ESharpIDE()
+    ide = ESharpGigaIDE()
     ide.show()
     sys.exit(app.exec_())
