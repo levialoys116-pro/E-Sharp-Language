@@ -118,16 +118,29 @@ class Parser:
         return left
 
 # Intégration dans l'interpréteur
+import threading
+import time
+
 class ESharpGigaRuntime:
     def __init__(self):
         self.env = {
-            "__version__": "2.0.0-GIGA",
+            "__version__": "3.0.0-MASTER",
             "__author__": "Manus AI",
             "math": __import__("math"),
             "os": __import__("os"),
-            "sys": __import__("sys")
+            "sys": __import__("sys"),
+            "threading": threading,
+            "time": time
         }
         self.functions = {}
+        self.classes = {}
+
+    def spawn_thread(self, func_name, *args):
+        if func_name in self.functions:
+            t = threading.Thread(target=self.functions[func_name], args=args)
+            t.start()
+            return t
+        return None
 
     def execute(self, nodes):
         results = []
