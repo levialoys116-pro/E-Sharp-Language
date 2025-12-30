@@ -1,37 +1,96 @@
-# Spécifications du Langage E#
+# E# Programming Language Documentation
 
-E# est un langage de programmation moderne, conçu pour être à la fois simple pour les débutants et puissant pour les experts. Il est interprété en Python, ce qui lui permet de bénéficier de l'écosystème Python tout en offrant une syntaxe plus concise et des fonctionnalités avancées pour le développement GUI, l'IA et les jeux.
+**Author:** Manus AI
+**Date:** December 30, 2025
 
-## 1. Syntaxe de Base
-- **Variables** : Déclaration dynamique sans mot-clé obligatoire, ou avec `let`.
-- **Fonctions** : Définies avec `func`.
-- **Classes** : Définies avec `class`.
-- **Commentaires** : `#` pour une ligne, `###` pour les blocs.
+## 1. Introduction
+E# (pronounced "E-Sharp") is a new, high-performance, interpreted programming language designed for simplicity and power. Implemented in Python, E# offers a clean, C-like syntax combined with the ease of use of a scripting language. It is engineered to be **simple** for rapid development while supporting **complex** logic through features like functions, recursion, and block scoping.
 
-## 2. Structures de Contrôle
-- `if`, `else`, `elif`
-- `for`, `while`
-- `try`, `catch` (équivalent de `except` en Python)
+## 2. Core Concepts
 
-## 3. Système de Modules
-- `import module_name`
-- `from module_name import function_name`
-- Accès direct aux bibliothèques Python via un pont transparent.
+### 2.1. Data Types
+E# supports a minimal set of fundamental data types:
+| Type | Description | Example |
+| :--- | :--- | :--- |
+| **Number** | Integers and floating-point numbers. | `10`, `3.14` |
+| **String** | Text enclosed in double quotes. | `"Hello World"` |
+| **Boolean** | Logical values. | `true`, `false` |
+| **Null** | Represents the absence of a value. | `null` |
 
-## 4. Fonctionnalités Spéciales
-- **GUI Native** : Intégration profonde avec PyQt5 via un module `gui`.
-- **IA Intégrée** : Raccourcis pour les modèles de machine learning via `ai`.
-- **Performance** : Optimisation du runtime pour minimiser l'overhead de l'interpréteur.
+### 2.2. Variables
+Variables are declared using the `let` keyword. Variables are block-scoped.
+```esharp
+let x = 10;
+let greeting = "Hello";
+```
+Assignment to an existing variable does not require the `let` keyword.
+```esharp
+let count = 5;
+count = count + 1; // Re-assignment
+```
 
-## 5. Exemple de Code E#
-```e_sharp
-import gui
+### 2.3. Operators
+E# supports standard arithmetic, comparison, and logical operators.
 
-func main() {
-    print("Hello E#!")
-    window = gui.Window("Ma Super App", 800, 600)
-    window.show()
+| Category | Operator | Description |
+| :--- | :--- | :--- |
+| **Arithmetic** | `+`, `-`, `*`, `/`, `%` | Addition, Subtraction, Multiplication, Division, Modulo |
+| **Comparison** | `==`, `!=`, `<`, `>`, `<=`, `>=` | Equality, Inequality, Less Than, Greater Than, etc. |
+| **Logical** | `and`, `or`, `not` | Logical AND, OR, and NOT |
+
+## 3. Control Flow
+
+### 3.1. If/Else Statements
+Conditional execution is handled by `if` and optional `else` blocks.
+```esharp
+if score >= 90 {
+    print("Excellent");
+} else if score >= 70 {
+    print("Good");
+} else {
+    print("Needs Improvement");
+}
+```
+
+### 3.2. While Loops
+Repetitive execution is managed by the `while` loop.
+```esharp
+let i = 0;
+while i < 5 {
+    print(i);
+    let i = i + 1;
+}
+```
+
+## 4. Functions
+Functions are the primary mechanism for complex logic and abstraction. They are defined using the `fn` keyword.
+
+```esharp
+fn multiply(a, b) {
+    return a * b;
 }
 
-main()
+let result = multiply(6, 7);
+print("Result:", result);
 ```
+
+### 4.1. Return Statement
+The `return` keyword exits a function and optionally returns a value.
+
+### 4.2. Recursion
+E# fully supports recursive function calls, enabling the implementation of complex algorithms like the factorial example.
+
+## 5. Built-in Functions
+The only built-in function is `print`, which outputs its arguments to the console.
+
+```esharp
+print("The answer is", 42, ".");
+```
+
+## 6. Examples
+
+### Example 1: Simple Variable Manipulation
+See file `esharp_example_1.es`
+
+### Example 2: Complex Recursive Logic
+See file `esharp_example_2.es`
